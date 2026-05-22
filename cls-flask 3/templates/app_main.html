@@ -1,0 +1,449 @@
+{% extends 'base.html' %}
+{% block title %}{{ page | capitalize }} — CLS CashFlow{% endblock %}
+{% block head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+{% endblock %}
+{% block style %}
+html,body{height:100%;overflow:hidden}
+:root{--sb:220px;--hd:56px}
+#scr-app{display:flex;flex-direction:row;height:100vh;overflow:hidden}
+.sb{width:var(--sb);min-width:var(--sb);background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;height:100vh;overflow:hidden;transition:.3s}
+.sb-logo{padding:20px 20px 16px;border-bottom:1px solid var(--b1)}
+.sb-logo-txt{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:-0.5px}
+.sb-logo-txt b{color:var(--g)}
+.sb-plan{display:inline-block;font-size:10px;background:var(--g2);color:var(--g);border:1px solid rgba(245,179,1,.2);border-radius:100px;padding:2px 10px;margin-top:6px;letter-spacing:.5px}
+.sb-nav{flex:1;overflow-y:auto;padding:12px 10px}
+.sb-group-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;padding:14px 10px 6px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--r);cursor:pointer;color:var(--t2);font-size:13px;font-weight:500;transition:.15s;position:relative;margin-bottom:2px;text-decoration:none}
+.nav-item:hover{background:var(--s2);color:var(--t1)}
+.nav-item.active{background:var(--g2);color:var(--g)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--g);border-radius:0 3px 3px 0}
+.nav-item .ni{font-size:15px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--red2);color:var(--red);font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px}
+.sb-footer{padding:14px;border-top:1px solid var(--b1)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--r);cursor:pointer;transition:.2s;text-decoration:none;color:inherit}
+.sb-user:hover{background:var(--s2)}
+.sb-avatar{width:32px;height:32px;border-radius:50%;background:var(--g2);border:1px solid rgba(245,179,1,.3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--g);font-family:'Syne',sans-serif;flex-shrink:0}
+.sb-uname{font-size:13px;font-weight:600;line-height:1.3}
+.sb-urole{font-size:11px;color:var(--t3)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{height:var(--hd);min-height:var(--hd);display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--b1);background:var(--s1);gap:16px}
+.tb-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;white-space:nowrap}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.tb-btn{width:34px;height:34px;border-radius:var(--r);background:var(--s2);border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--t2);cursor:pointer;transition:.2s;text-decoration:none}
+.tb-btn:hover{background:var(--s3);color:var(--t1)}
+.trial-bar{background:rgba(245,179,1,.08);border-bottom:1px solid rgba(245,179,1,.2);padding:8px 24px;font-size:12px;color:var(--g);display:flex;align-items:center;gap:8px}
+.content{flex:1;overflow-y:auto;padding:24px}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+.page-header h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}
+.hdr-actions{display:flex;gap:10px;align-items:center}
+.btn-primary{padding:9px 18px;border-radius:var(--r);background:var(--g);color:#000;font-size:13px;font-weight:700;transition:.2s;border:none;cursor:pointer}
+.btn-primary:hover{background:var(--gd)}
+.btn-secondary{padding:8px 16px;border-radius:var(--r);background:var(--s2);border:1px solid var(--b2);color:var(--t1);font-size:13px;font-weight:500;transition:.2s;cursor:pointer}
+.btn-secondary:hover{background:var(--s3)}
+.btn-sm{padding:5px 12px;border-radius:7px;background:var(--s3);border:1px solid var(--b1);color:var(--t2);font-size:12px;transition:.2s;cursor:pointer}
+.btn-sm:hover{color:var(--t1);border-color:var(--b2)}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.stat-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);padding:20px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;background:var(--g3);transform:translate(20px,-20px)}
+.sc-label{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-weight:600}
+.sc-value{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:6px}
+.sc-value.g{color:var(--g)}.sc-value.r{color:var(--red)}.sc-value.gr{color:var(--grn)}.sc-value.o{color:var(--orn)}
+.sc-change{font-size:12px;color:var(--t3)}.sc-up{color:var(--grn)}.sc-dn{color:var(--red)}
+.pbar-wrap{background:var(--s3);border-radius:100px;height:4px;overflow:hidden;margin-top:8px}
+.pbar{height:100%;border-radius:100px;background:var(--g)}
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:22px}
+.chart-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);padding:20px}
+.chart-card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px}
+.chart-card-sub{font-size:12px;color:var(--t3);margin-bottom:18px}
+.chart-wrap{position:relative;height:200px}
+.table-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);overflow:hidden;margin-bottom:14px}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--b1);flex-wrap:wrap;gap:10px}
+.table-header h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;padding:10px 20px;font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;font-weight:600;border-bottom:1px solid var(--b1)}
+.tbl td{padding:12px 20px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr:hover td{background:rgba(255,255,255,.02);cursor:pointer}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.b-paid{background:var(--grn2);color:var(--grn)}.b-paid::before{background:var(--grn)}
+.b-overdue{background:var(--red2);color:var(--red)}.b-overdue::before{background:var(--red)}
+.b-pending{background:var(--orn2);color:var(--orn)}.b-pending::before{background:var(--orn)}
+.b-sent{background:rgba(59,130,246,.12);color:#60a5fa}.b-sent::before{background:#60a5fa}
+.b-good{background:var(--grn2);color:var(--grn)}.b-good::before{background:var(--grn)}
+.b-slow{background:var(--orn2);color:var(--orn)}.b-slow::before{background:var(--orn)}
+.b-high{background:var(--red2);color:var(--red)}.b-high::before{background:var(--red)}
+.b-active{background:var(--grn2);color:var(--grn)}.b-active::before{background:var(--grn)}
+.b-invited{background:var(--s3);color:var(--t3)}.b-invited::before{background:var(--t3)}
+.cli-cell{display:flex;align-items:center;gap:10px}
+.cli-av{width:30px;height:30px;border-radius:8px;background:var(--g2);color:var(--g);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:'Syne',sans-serif;flex-shrink:0}
+.cli-name{font-weight:600;font-size:13px}
+.cli-biz{font-size:11px;color:var(--t3)}
+.amt{font-weight:700;font-size:13px}.amt.r{color:var(--red)}.amt.g{color:var(--g)}.amt.gr{color:var(--grn)}
+.kanban-board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;min-height:400px}
+.kb-col{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);display:flex;flex-direction:column;min-height:420px}
+.kb-head{padding:14px 16px 12px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.kb-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+.kb-count{background:var(--s3);color:var(--t2);font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px}
+.kb-cards{flex:1;padding:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.kb-col.drag-over{background:rgba(245,179,1,.04);border-color:rgba(245,179,1,.3)}
+.kcard{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:14px;cursor:grab;transition:.2s;user-select:none}
+.kcard:hover{border-color:var(--b2);transform:translateY(-1px)}
+.kcard.dragging{opacity:.4}
+.kcard-id{font-size:11px;color:var(--g);font-weight:700;margin-bottom:4px}
+.kcard-client{font-size:13px;font-weight:600;margin-bottom:4px}
+.kcard-due{font-size:11px;color:var(--t3);margin-bottom:10px}
+.kcard-amt{font-family:'Syne',sans-serif;font-size:16px;font-weight:800}
+.kcard-actions{display:flex;gap:6px;margin-top:10px}
+.auto-list{display:flex;flex-direction:column;gap:10px}
+.auto-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);padding:18px 20px;display:flex;align-items:center;gap:16px;transition:.2s}
+.auto-card:hover{border-color:var(--b2)}
+.auto-channel{width:40px;height:40px;border-radius:10px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.auto-info{flex:1;min-width:0}
+.auto-name{font-weight:600;font-size:14px;margin-bottom:2px}
+.auto-meta{font-size:12px;color:var(--t3)}
+.auto-sent{font-size:12px;color:var(--t2);white-space:nowrap}
+.auto-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.tog{width:38px;height:22px;border-radius:100px;border:0;cursor:pointer;position:relative;background:var(--s4);transition:.3s;flex-shrink:0}
+.tog::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.3s}
+.tog.on{background:var(--g)}.tog.on::after{left:19px}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.team-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);padding:20px;transition:.2s}
+.team-card:hover{border-color:var(--b2)}
+.tc-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.tc-av{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;font-family:'Syne',sans-serif;flex-shrink:0}
+.tc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 0;border-top:1px solid var(--b1);border-bottom:1px solid var(--b1);margin-bottom:14px}
+.tc-stat-v{font-family:'Syne',sans-serif;font-size:18px;font-weight:800}
+.tc-stat-l{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+.reports-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.settings-layout{display:grid;grid-template-columns:200px 1fr;gap:20px}
+.settings-nav{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);padding:10px;height:fit-content}
+.settings-nav-item{padding:10px 14px;border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:500;color:var(--t2);transition:.15s;display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.settings-nav-item:hover{background:var(--s3);color:var(--t1)}
+.settings-nav-item.active{background:var(--g2);color:var(--g)}
+.settings-panel{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);padding:24px}
+.s-section{margin-bottom:28px}
+.s-section:last-child{margin-bottom:0}
+.s-section-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--b1)}
+.s-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.03);gap:12px}
+.s-row:last-child{border-bottom:0}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ov-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.ov-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rl);padding:18px;text-align:center}
+.ov-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:4px}
+.ov-label{font-size:12px;color:var(--t3)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
+.modal-overlay.on{display:flex}
+.modal-box{background:var(--s1);border:1px solid var(--b2);border-radius:var(--rx);width:100%;max-width:520px;max-height:90vh;overflow-y:auto}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--b1)}
+.modal-head h3{font-family:'Syne',sans-serif;font-size:17px;font-weight:800}
+.modal-close{width:30px;height:30px;border-radius:var(--r);background:var(--s3);color:var(--t2);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.modal-close:hover{background:var(--s4);color:var(--t1)}
+.modal-body{padding:24px}
+.modal-footer{padding:0 24px 24px;display:flex;gap:10px;justify-content:flex-end}
+#toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--s1);border:1px solid var(--b2);border-radius:var(--r);padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;opacity:0;transform:translateX(20px);transition:.3s;pointer-events:all;box-shadow:0 8px 32px rgba(0,0,0,.5);max-width:320px}
+.toast.show{opacity:1;transform:none}
+.toast.t-success{border-left:3px solid var(--grn)}
+.toast.t-error{border-left:3px solid var(--red)}
+.toast.t-info{border-left:3px solid var(--g)}
+.mob-toggle{display:none;width:34px;height:34px;border-radius:var(--r);background:var(--s2);border:1px solid var(--b1);align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+@media(max-width:900px){
+  .sb{position:fixed;left:-100%;top:0;z-index:900;height:100vh}
+  .sb.open{left:0}
+  .mob-toggle{display:flex}
+  .kanban-board,.charts-row,.reports-grid,.fg2{grid-template-columns:1fr}
+  .settings-layout{grid-template-columns:1fr}
+  .ov-summary{grid-template-columns:1fr}
+}
+{% endblock %}
+{% block body %}
+<div id="toast-wrap"></div>
+
+<div id="scr-app">
+  <!-- SIDEBAR -->
+  <aside class="sb" id="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-txt">CLS <b>CashFlow</b></div>
+      <div><span class="sb-plan">{{ user.plan | capitalize if user.plan else 'Growth Plan' }}</span></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-group-label">Main</div>
+      <a href="/dashboard" class="nav-item {% if page == 'dashboard' %}active{% endif %}"><span class="ni">📊</span>Dashboard</a>
+      <a href="/app/clients" class="nav-item {% if page == 'clients' %}active{% endif %}"><span class="ni">👥</span>Clients</a>
+      <a href="/app/invoices" class="nav-item {% if page == 'invoices' %}active{% endif %}"><span class="ni">🧾</span>Invoices</a>
+      <a href="/app/pipeline" class="nav-item {% if page == 'pipeline' %}active{% endif %}"><span class="ni">🗂️</span>Pipeline</a>
+      <a href="/app/overdue" class="nav-item {% if page == 'overdue' %}active{% endif %}"><span class="ni">⚠️</span>Overdue <span class="nav-badge">5</span></a>
+      <div class="sb-group-label">Insights</div>
+      <a href="/app/reports" class="nav-item {% if page == 'reports' %}active{% endif %}"><span class="ni">📈</span>Reports</a>
+      <a href="/app/automations" class="nav-item {% if page == 'automations' %}active{% endif %}"><span class="ni">⚡</span>Automations</a>
+      <div class="sb-group-label">Admin</div>
+      <a href="/app/team" class="nav-item {% if page == 'team' %}active{% endif %}"><span class="ni">🧑‍💼</span>Team</a>
+      <a href="/app/settings" class="nav-item {% if page == 'settings' %}active{% endif %}"><span class="ni">⚙️</span>Settings</a>
+    </nav>
+    <div class="sb-footer">
+      <a href="/app/settings" class="sb-user">
+        <div class="sb-avatar">{{ user.name[:2].upper() if user and user.name else 'KP' }}</div>
+        <div>
+          <div class="sb-uname">{{ user.name if user else 'User' }}</div>
+          <div class="sb-urole">{{ user.biz if user else 'Owner' }}</div>
+        </div>
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:16px">
+        <button class="mob-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div class="tb-title">{{ page | capitalize }}</div>
+      </div>
+      <div class="topbar-right">
+        {% if days is not none %}
+        <span style="font-size:12px;color:var(--g);background:var(--g2);padding:5px 12px;border-radius:100px;border:1px solid rgba(245,179,1,.2)">{{ days }}d trial left</span>
+        {% endif %}
+        <a href="/" class="tb-btn" title="Home">🏠</a>
+        <a href="/logout" class="tb-btn" title="Sign out" style="color:var(--red)">↪</a>
+      </div>
+    </div>
+    {% if days is not none and days <= 3 %}
+    <div class="trial-bar">⚠️ Your trial ends in <strong>&nbsp;{{ days }} day{{ 's' if days != 1 else '' }}&nbsp;</strong>. <a href="/subscribe" style="color:var(--g);font-weight:700;text-decoration:underline;margin-left:8px">Choose a plan →</a></div>
+    {% endif %}
+
+    <div class="content">
+      <!-- All page content rendered by JS based on current page -->
+      <div id="app-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title"></h3>
+      <div class="modal-close" onclick="closeModal()">×</div>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const CURRENT_PAGE = "{{ page }}";
+const USER_NAME = "{{ user.name if user else 'User' }}";
+
+// ── DATA ──
+const CLIENTS=[{id:1,name:'Kasun Perera',biz:'Perera Electronics',phone:'+94771234567',outstanding:485000,credit:600000,risk:'good',assigned:'Nimali R.',av:'KP'},{id:2,name:'Saman Silva',biz:'Silva Traders',phone:'+94779876543',outstanding:1240000,credit:800000,risk:'high',assigned:'Ruwan M.',av:'SS'},{id:3,name:'Priya Fernando',biz:'Fernando Fashions',phone:'+94765432100',outstanding:72000,credit:200000,risk:'good',assigned:'Nimali R.',av:'PF'},{id:4,name:'Roshan Jayawardena',biz:'RJ Supplies',phone:'+94702233441',outstanding:620000,credit:700000,risk:'slow',assigned:'Chamara S.',av:'RJ'},{id:5,name:'Dilini Wickramasinghe',biz:'DW Exports',phone:'+94712345678',outstanding:95000,credit:300000,risk:'good',assigned:'Ruwan M.',av:'DW'},{id:6,name:'Nimal Rajapaksa',biz:'Rajapaksa Holdings',phone:'+94777654321',outstanding:2100000,credit:1500000,risk:'high',assigned:'Chamara S.',av:'NR'},{id:7,name:'Amaya Gunasekara',biz:'AG Catering',phone:'+94768901234',outstanding:155000,credit:250000,risk:'slow',assigned:'Nimali R.',av:'AG'}];
+const INVOICES=[{id:'INV-001',client:'Kasun Perera',biz:'Perera Electronics',av:'KP',amount:485000,issued:'May 1',due:'May 15',status:'overdue',days:6},{id:'INV-002',client:'Saman Silva',biz:'Silva Traders',av:'SS',amount:620000,issued:'May 5',due:'May 19',status:'overdue',days:2},{id:'INV-003',client:'Priya Fernando',biz:'Fernando Fashions',av:'PF',amount:72000,issued:'May 10',due:'May 24',status:'pending',days:0},{id:'INV-004',client:'Roshan Jayawardena',biz:'RJ Supplies',av:'RJ',amount:390000,issued:'May 8',due:'May 22',status:'overdue',days:1},{id:'INV-005',client:'Dilini Wickramasinghe',biz:'DW Exports',av:'DW',amount:95000,issued:'May 12',due:'May 26',status:'sent',days:0},{id:'INV-006',client:'Nimal Rajapaksa',biz:'Rajapaksa Holdings',av:'NR',amount:1050000,issued:'Apr 20',due:'May 4',status:'overdue',days:17},{id:'INV-007',client:'Amaya Gunasekara',biz:'AG Catering',av:'AG',amount:155000,issued:'May 14',due:'May 28',status:'sent',days:0},{id:'INV-008',client:'Saman Silva',biz:'Silva Traders',av:'SS',amount:620000,issued:'May 18',due:'Jun 1',status:'paid',days:0}];
+const KANBAN={sent:{label:'Invoice Sent',cards:[{id:'INV-005',client:'DW Exports',amount:95000,due:'May 26'},{id:'INV-007',client:'AG Catering',amount:155000,due:'May 28'}]},pending:{label:'Pending Payment',cards:[{id:'INV-003',client:'Fernando Fashions',amount:72000,due:'May 24'}]},overdue:{label:'Overdue',cards:[{id:'INV-001',client:'Perera Electronics',amount:485000,due:'May 15'},{id:'INV-004',client:'RJ Supplies',amount:390000,due:'May 22'},{id:'INV-006',client:'Rajapaksa Holdings',amount:1050000,due:'May 4'}]},paid:{label:'Paid',cards:[{id:'INV-008',client:'Silva Traders',amount:620000,due:'Jun 1'}]}};
+const AUTOMATIONS=[{id:1,name:'Invoice Due Tomorrow',trigger:'1 day before due',channel:'whatsapp',ico:'💬',active:true,sent:47},{id:2,name:'Invoice Due Today',trigger:'On due date',channel:'whatsapp',ico:'💬',active:true,sent:32},{id:3,name:'3 Days Overdue',trigger:'3 days after due',channel:'email',ico:'📧',active:true,sent:21},{id:4,name:'7 Days Overdue',trigger:'7 days after due',channel:'sms',ico:'📱',active:false,sent:8},{id:5,name:'Payment Confirmation',trigger:'When marked paid',channel:'whatsapp',ico:'💬',active:true,sent:89},{id:6,name:'Monthly Statement',trigger:'1st of each month',channel:'email',ico:'📧',active:true,sent:14}];
+const TEAM=[{id:1,name:'Kasun Perera',role:'Owner / Admin',email:'kasun@cls.lk',av:'KP',color:'#F5B301',bg:'rgba(245,179,1,.15)',clients:7,collected:3200000,pending:12,status:'active'},{id:2,name:'Nimali Rathnayake',role:'Collection Officer',email:'nimali@cls.lk',av:'NR',color:'#2ecc71',bg:'rgba(46,204,113,.15)',clients:3,collected:712000,pending:5,status:'active'},{id:3,name:'Ruwan Mendis',role:'Collection Officer',email:'ruwan@cls.lk',av:'RM',color:'#3b82f6',bg:'rgba(59,130,246,.15)',clients:2,collected:715000,pending:4,status:'active'},{id:4,name:'Chamara Seneviratne',role:'Staff',email:'chamara@cls.lk',av:'CS',color:'#a855f7',bg:'rgba(168,85,247,.15)',clients:2,collected:3150000,pending:6,status:'active'},{id:5,name:'Dilki Perera',role:'Staff',email:'dilki@cls.lk',av:'DP',color:'#f97316',bg:'rgba(249,115,22,.15)',clients:0,collected:0,pending:0,status:'invited'}];
+const OVERDUE=[{id:'INV-001',client:'Kasun Perera',biz:'Perera Electronics',av:'KP',amount:485000,due:'May 15',days:6,risk:'slow',assigned:'Nimali R.'},{id:'INV-002',client:'Saman Silva',biz:'Silva Traders',av:'SS',amount:620000,due:'May 19',days:2,risk:'high',assigned:'Ruwan M.'},{id:'INV-004',client:'Roshan Jayawardena',biz:'RJ Supplies',av:'RJ',amount:390000,due:'May 22',days:1,risk:'slow',assigned:'Chamara S.'},{id:'INV-006',client:'Nimal Rajapaksa',biz:'Rajapaksa Holdings',av:'NR',amount:1050000,due:'May 4',days:17,risk:'high',assigned:'Chamara S.'},{id:'INV-010',client:'Saman Silva',biz:'Silva Traders',av:'SS',amount:230000,due:'May 10',days:11,risk:'high',assigned:'Ruwan M.'}];
+
+// ── HELPERS ──
+const lkr=n=>'LKR '+n.toLocaleString('en-LK');
+const bdg=(s,m)=>`<span class="badge b-${s}">${m[s]||s}</span>`;
+const riskMap={good:'Good Payer',slow:'Slow Payer',high:'High Risk'};
+const statMap={paid:'Paid',overdue:'Overdue',pending:'Pending',sent:'Sent',active:'Active',invited:'Invited'};
+const clicell=(av,name,biz)=>`<div class="cli-cell"><div class="cli-av">${av}</div><div><div class="cli-name">${name}</div><div class="cli-biz">${biz}</div></div></div>`;
+
+// ── PAGE RENDER ──
+function renderPage(page){
+  const el=document.getElementById('app-content');
+  const pages={dashboard:renderDashboard,clients:renderClients,invoices:renderInvoices,pipeline:renderPipeline,overdue:renderOverdue,reports:renderReports,automations:renderAutomations,team:renderTeam,settings:renderSettings};
+  if(pages[page]) el.innerHTML=pages[page]();
+  if(page==='dashboard') setTimeout(initDashCharts,80);
+  if(page==='reports') setTimeout(initReportCharts,80);
+  if(page==='pipeline') initKanban();
+}
+
+function renderDashboard(){
+  return `<div class="page-header"><h2>Dashboard</h2><div class="hdr-actions"><button class="btn-secondary" onclick="showToast('Report exported','success')">Export</button><button class="btn-primary" onclick="openModal('add-invoice')">+ New Invoice</button></div></div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="sc-label">Total Outstanding</div><div class="sc-value g">LKR 4.77M</div><div class="sc-change"><span class="sc-up">↑ 12%</span> from last month</div></div>
+    <div class="stat-card"><div class="sc-label">Overdue Amount</div><div class="sc-value r">LKR 2.14M</div><div class="sc-change"><span class="sc-dn">5 invoices</span> overdue</div></div>
+    <div class="stat-card"><div class="sc-label">Collected This Month</div><div class="sc-value gr">LKR 3.78M</div><div class="sc-change"><span class="sc-up">↑ 22%</span> vs target</div></div>
+    <div class="stat-card"><div class="sc-label">Collection Rate</div><div class="sc-value">78%</div><div class="pbar-wrap"><div class="pbar" style="width:78%"></div></div></div>
+    <div class="stat-card"><div class="sc-label">Active Clients</div><div class="sc-value">7</div><div class="sc-change">3 with overdue invoices</div></div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-card"><div class="chart-card-title">Collections vs Overdue</div><div class="chart-card-sub">Last 6 months</div><div class="chart-wrap"><canvas id="ch-trend"></canvas></div></div>
+    <div class="chart-card"><div class="chart-card-title">Monthly Forecast</div><div class="chart-card-sub">May 2026</div><div class="chart-wrap"><canvas id="ch-forecast"></canvas></div></div>
+  </div>
+  <div class="table-card"><div class="table-header"><h3>Recent Activity</h3><a href="/app/invoices" class="btn-sm">View All →</a></div>
+  <table class="tbl"><thead><tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Due</th><th>Status</th></tr></thead><tbody>
+    <tr><td><b style="color:var(--g)">INV-006</b></td><td>${clicell('NR','Nimal Rajapaksa','Rajapaksa Holdings')}</td><td><span class="amt r">${lkr(1050000)}</span></td><td style="color:var(--red)">May 4 · 17d overdue</td><td>${bdg('overdue',statMap)}</td></tr>
+    <tr><td><b style="color:var(--g)">INV-002</b></td><td>${clicell('SS','Saman Silva','Silva Traders')}</td><td><span class="amt r">${lkr(620000)}</span></td><td style="color:var(--red)">May 19 · 2d overdue</td><td>${bdg('overdue',statMap)}</td></tr>
+    <tr><td><b style="color:var(--g)">INV-008</b></td><td>${clicell('SS','Saman Silva','Silva Traders')}</td><td><span class="amt gr">${lkr(620000)}</span></td><td>Jun 1</td><td>${bdg('paid',statMap)}</td></tr>
+    <tr><td><b style="color:var(--g)">INV-005</b></td><td>${clicell('DW','Dilini Wickramasinghe','DW Exports')}</td><td><span class="amt">${lkr(95000)}</span></td><td>May 26</td><td>${bdg('sent',statMap)}</td></tr>
+  </tbody></table></div>`;
+}
+
+function renderClients(search='',risk='all'){
+  let list=CLIENTS;
+  if(search) list=list.filter(c=>c.name.toLowerCase().includes(search.toLowerCase())||c.biz.toLowerCase().includes(search.toLowerCase()));
+  if(risk!=='all') list=list.filter(c=>c.risk===risk);
+  return `<div class="page-header"><h2>Clients <span style="font-size:13px;color:var(--t3);font-family:inherit;font-weight:400">(${list.length})</span></h2>
+  <div class="hdr-actions">
+    <select class="fi" style="width:140px;padding:8px 12px" onchange="refreshClients()"><option value="all">All Risk</option><option value="good">Good Payers</option><option value="slow">Slow Payers</option><option value="high">High Risk</option></select>
+    <input class="fi" id="cli-search" style="width:200px;padding:8px 12px" placeholder="Search…" oninput="refreshClients()">
+    <button class="btn-primary" onclick="openModal('add-client')">+ Add Client</button>
+  </div></div>
+  <div class="table-card"><table class="tbl"><thead><tr><th>Client</th><th>Phone</th><th>Outstanding</th><th>Credit Limit</th><th>Risk</th><th>Assigned</th><th>Actions</th></tr></thead>
+  <tbody>${list.map(c=>`<tr><td>${clicell(c.av,c.name,c.biz)}</td><td style="color:var(--t2);font-size:12px">${c.phone}</td><td><span class="amt g">${lkr(c.outstanding)}</span></td><td><span class="amt">${lkr(c.credit)}</span></td><td>${bdg(c.risk,riskMap)}</td><td style="color:var(--t2);font-size:12px">${c.assigned}</td><td><div style="display:flex;gap:6px"><button class="btn-sm" onclick="showToast('WhatsApp: ${c.name}','success')">💬</button><button class="btn-sm" onclick="showToast('Calling…','info')">📞</button></div></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function refreshClients(){
+  const search=document.getElementById('cli-search')?.value||'';
+  const risk=document.querySelector('#app-content select')?.value||'all';
+  document.getElementById('app-content').innerHTML=renderClients(search,risk);
+}
+
+function renderInvoices(filter='all'){
+  let list=filter==='all'?INVOICES:INVOICES.filter(i=>i.status===filter);
+  return `<div class="page-header"><h2>Invoices</h2>
+  <div class="hdr-actions">
+    <select class="fi" style="width:140px;padding:8px 12px" onchange="refreshInvoices(this.value)"><option value="all">All Status</option><option value="sent">Sent</option><option value="pending">Pending</option><option value="overdue">Overdue</option><option value="paid">Paid</option></select>
+    <button class="btn-primary" onclick="openModal('add-invoice')">+ New Invoice</button>
+  </div></div>
+  <div class="table-card"><table class="tbl"><thead><tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Issued</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>${list.map(inv=>`<tr><td><b style="color:var(--g)">${inv.id}</b></td><td>${clicell(inv.av,inv.client,inv.biz)}</td><td><span class="amt ${inv.status==='paid'?'gr':inv.status==='overdue'?'r':''}">${lkr(inv.amount)}</span></td><td style="color:var(--t2);font-size:12px">${inv.issued}</td><td>${inv.due}${inv.status==='overdue'?`<div style="font-size:11px;color:var(--red)">${inv.days}d overdue</div>`:''}</td><td>${bdg(inv.status,statMap)}</td><td><div style="display:flex;gap:6px"><button class="btn-sm" onclick="showToast('PDF downloading…','success')">PDF</button><button class="btn-sm" onclick="showToast('Status updated','success')">Update</button></div></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function refreshInvoices(f){document.getElementById('app-content').innerHTML=renderInvoices(f);}
+
+function renderPipeline(){
+  return `<div class="page-header"><h2>Payment Pipeline</h2><div class="hdr-actions"><button class="btn-primary" onclick="openModal('add-invoice')">+ New Invoice</button></div></div>
+  <div class="kanban-board" id="kanban-board"></div>`;
+}
+
+function initKanban(){
+  const board=document.getElementById('kanban-board');
+  if(!board) return;
+  board.innerHTML=Object.entries(KANBAN).map(([key,col])=>`
+    <div class="kb-col" id="kc-${key}" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="dropCard(event,'${key}')">
+      <div class="kb-head"><div class="kb-title">${col.label}</div><div class="kb-count">${col.cards.length}</div></div>
+      <div class="kb-cards">${col.cards.map((c,i)=>`
+        <div class="kcard" draggable="true" ondragstart="dragStart(event,'${key}',${i})" ondragend="document.querySelectorAll('.kb-col').forEach(e=>e.classList.remove('drag-over'))">
+          <div class="kcard-id">${c.id}</div>
+          <div class="kcard-client">${c.client}</div>
+          <div class="kcard-due">Due ${c.due}</div>
+          <div class="kcard-amt">${lkr(c.amount)}</div>
+          <div class="kcard-actions"><button class="btn-sm" onclick="showToast('Reminder sent!','success')">💬 Remind</button><button class="btn-sm" onclick="showToast('Marked paid','success')">✓</button></div>
+        </div>`).join('')}</div>
+    </div>`).join('');
+}
+let drag=null;
+function dragStart(e,col,idx){drag={col,idx};setTimeout(()=>e.target.classList.add('dragging'),0);}
+function dropCard(e,target){
+  e.preventDefault();document.querySelectorAll('.kb-col').forEach(el=>el.classList.remove('drag-over'));
+  if(!drag||drag.col===target)return;
+  const card=KANBAN[drag.col].cards.splice(drag.idx,1)[0];KANBAN[target].cards.push(card);drag=null;
+  initKanban();showToast('Invoice moved!','success');
+}
+
+function renderOverdue(){
+  return `<div class="page-header"><h2>Overdue Invoices</h2><div class="hdr-actions"><button class="btn-primary" style="background:var(--red2);color:var(--red);border:1px solid rgba(229,57,53,.3)" onclick="showToast('Bulk reminders sent!','success')">📤 Send All Reminders</button></div></div>
+  <div class="ov-summary"><div class="ov-card"><div class="ov-num" style="color:var(--red)">LKR 2.14M</div><div class="ov-label">Total Overdue</div></div><div class="ov-card"><div class="ov-num" style="color:var(--orn)">5</div><div class="ov-label">Overdue Invoices</div></div><div class="ov-card"><div class="ov-num">11.4</div><div class="ov-label">Avg. Days Overdue</div></div></div>
+  <div class="table-card"><table class="tbl"><thead><tr><th>Invoice</th><th>Client</th><th>Amount</th><th>Days Overdue</th><th>Risk</th><th>Assigned</th><th>Actions</th></tr></thead>
+  <tbody>${OVERDUE.map(inv=>`<tr><td><b style="color:var(--g)">${inv.id}</b></td><td>${clicell(inv.av,inv.client,inv.biz)}</td><td><span class="amt r">${lkr(inv.amount)}</span></td><td><span style="color:var(--red);font-weight:700">${inv.days} days</span></td><td>${bdg(inv.risk,riskMap)}</td><td style="font-size:12px;color:var(--t2)">${inv.assigned}</td><td><div style="display:flex;gap:6px"><button class="btn-sm" onclick="showToast('WhatsApp sent!','success')">💬 Remind</button><button class="btn-sm" onclick="showToast('Marked paid','success')">✓ Paid</button></div></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function renderReports(){
+  return `<div class="page-header"><h2>Reports</h2><div class="hdr-actions"><select class="fi" style="width:140px;padding:8px 12px"><option>May 2026</option><option>Apr 2026</option></select><button class="btn-primary" onclick="showToast('Exporting PDF…','success')">Export PDF</button></div></div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="sc-label">Collected (May)</div><div class="sc-value gr">LKR 3.78M</div><div class="sc-change"><span class="sc-up">↑ 22%</span> vs April</div></div>
+    <div class="stat-card"><div class="sc-label">Outstanding</div><div class="sc-value g">LKR 4.77M</div><div class="sc-change">Across 7 clients</div></div>
+    <div class="stat-card"><div class="sc-label">Worst Payer</div><div class="sc-value" style="font-size:15px">Rajapaksa Holdings</div><div class="sc-change"><span class="sc-dn">LKR 2.1M</span> overdue</div></div>
+  </div>
+  <div class="reports-grid">
+    <div class="chart-card"><div class="chart-card-title">Monthly Collections</div><div class="chart-card-sub">Jan – May 2026</div><div class="chart-wrap"><canvas id="ch-monthly"></canvas></div></div>
+    <div class="chart-card"><div class="chart-card-title">Invoice Status</div><div class="chart-card-sub">Current month breakdown</div><div class="chart-wrap"><canvas id="ch-status"></canvas></div></div>
+  </div>
+  <div class="chart-card"><div class="chart-card-title">Top Outstanding Clients</div><div class="chart-card-sub">By total outstanding amount</div><div class="chart-wrap" style="height:180px"><canvas id="ch-top"></canvas></div></div>`;
+}
+
+function renderAutomations(){
+  return `<div class="page-header"><h2>Automations</h2><div class="hdr-actions"><button class="btn-primary" onclick="openModal('add-automation')">+ New Rule</button></div></div>
+  <div style="background:var(--g2);border:1px solid rgba(245,179,1,.2);border-radius:var(--r);padding:14px 18px;margin-bottom:18px;font-size:13px;color:var(--g);display:flex;align-items:center;gap:10px">⚡ 4 of 6 rules active · <b>89 reminders sent</b> this month</div>
+  <div class="auto-list">${AUTOMATIONS.map(a=>`<div class="auto-card"><div class="auto-channel">${a.ico}</div><div class="auto-info"><div class="auto-name">${a.name}</div><div class="auto-meta">${a.channel.charAt(0).toUpperCase()+a.channel.slice(1)} · ${a.trigger}</div></div><div class="auto-sent">${a.sent} sent</div><div class="auto-actions"><button class="btn-sm" onclick="showToast('Editing…','info')">Edit</button><button class="tog${a.active?' on':''}" onclick="this.classList.toggle('on');showToast(this.classList.contains('on')?'Rule enabled':'Rule paused','info')"></button></div></div>`).join('')}</div>`;
+}
+
+function renderTeam(){
+  return `<div class="page-header"><h2>Team</h2><div class="hdr-actions"><button class="btn-primary" onclick="openModal('invite-team')">+ Invite Member</button></div></div>
+  <div class="team-grid">${TEAM.map(m=>`<div class="team-card"><div class="tc-head"><div class="tc-av" style="background:${m.bg};color:${m.color}">${m.av}</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">${m.name}</div><div style="font-size:12px;color:var(--t3)">${m.role}</div></div>${bdg(m.status,statMap)}</div>${m.status==='active'?`<div class="tc-stats"><div><div class="tc-stat-v">${m.clients}</div><div class="tc-stat-l">Clients</div></div><div><div class="tc-stat-v" style="color:var(--g)">${(m.collected/1000).toFixed(0)}K</div><div class="tc-stat-l">Collected</div></div><div><div class="tc-stat-v" style="color:var(--orn)">${m.pending}</div><div class="tc-stat-l">Pending</div></div></div>`:'<div style="color:var(--t3);font-size:12px;padding:14px 0 10px">Invitation pending…</div>'}<div style="display:flex;gap:8px"><button class="btn-sm" onclick="showToast('Messaging…','info')">💬 Message</button></div></div>`).join('')}</div>`;
+}
+
+function renderSettings(){
+  return `<div class="page-header"><h2>Settings</h2></div>
+  <div class="settings-layout">
+    <div class="settings-nav">
+      <div class="settings-nav-item active" onclick="switchSettings(this,'profile')">👤 Profile</div>
+      <div class="settings-nav-item" onclick="switchSettings(this,'billing')">💳 Billing</div>
+      <div class="settings-nav-item" onclick="switchSettings(this,'notifications')">🔔 Notifications</div>
+      <div class="settings-nav-item" onclick="switchSettings(this,'integrations')">🔗 Integrations</div>
+      <div class="settings-nav-item" onclick="switchSettings(this,'security')">🔒 Security</div>
+    </div>
+    <div class="settings-panel" id="settings-panel">${profilePanel()}</div>
+  </div>`;
+}
+
+function profilePanel(){return `<div class="s-section"><div class="s-section-title">Business Profile</div><div class="fg2"><div class="fg"><label class="fl">Business Name</label><input class="fi" value="${USER_NAME}'s Business"></div><div class="fg"><label class="fl">Type</label><select class="fi"><option selected>Wholesale / Distribution</option><option>Retail</option><option>Services</option></select></div></div><div class="fg"><label class="fl">Address</label><input class="fi" placeholder="No. X, Street, City"></div><button class="btn-primary" onclick="showToast('Profile saved!','success')" style="margin-top:4px">Save Changes</button></div>`;}
+
+const SETTINGS_PANELS={billing:`<div class="s-section"><div class="s-section-title">Current Plan</div><div style="background:var(--g2);border:1px solid rgba(245,179,1,.2);border-radius:var(--rl);padding:20px;margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px"><div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--g)">Growth Plan</div><div style="color:var(--t3);font-size:12px;margin-top:4px">5 users · All core features</div></div><div style="text-align:right"><div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--g)">LKR 12,500</div><div style="color:var(--t3);font-size:12px">/month</div></div></div><div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn-primary" onclick="showToast('Contact sales for Enterprise','info')">Upgrade to Enterprise</button><button class="btn-secondary" onclick="showToast('Loading history…','info')">Billing History</button></div></div></div>`,notifications:`<div class="s-section"><div class="s-section-title">Notifications</div>${[['Email for new invoices',true],['WhatsApp alerts for overdue',true],['Daily summary report',false],['Staff activity alerts',true],['Payment confirmations',true]].map(([l,s])=>`<div class="s-row"><div>${l}</div><button class="tog${s?' on':''}" onclick="this.classList.toggle('on')"></button></div>`).join('')}</div>`,integrations:`<div class="s-section"><div class="s-section-title">Integrations</div>${[['💬 WhatsApp Business API','Connected',true],['📧 Gmail / SMTP','Connected',true],['📱 SMS Gateway','Not Connected',false],['🏦 Bank Feed (BOC)','Coming Soon',false]].map(([n,s,c])=>`<div class="s-row"><div><div style="font-weight:500">${n}</div><div style="font-size:12px;color:var(--t3)">${s}</div></div><button class="btn-sm" onclick="showToast('${c?'Managing':'Connecting'} ${n}…','info')">${c?'Manage':'Connect'}</button></div>`).join('')}</div>`,security:`<div class="s-section"><div class="s-section-title">Security</div><div class="s-row"><div><div>Two-Factor Authentication</div><div style="font-size:12px;color:var(--t3)">Extra account protection</div></div><button class="tog" onclick="this.classList.toggle('on');showToast('2FA updated','success')"></button></div></div><div class="s-section"><div class="s-section-title">Change Password</div><div class="fg"><label class="fl">Current Password</label><input class="fi" type="password" placeholder="••••••••"></div><div class="fg2"><div class="fg"><label class="fl">New Password</label><input class="fi" type="password" placeholder="••••••••"></div><div class="fg"><label class="fl">Confirm</label><input class="fi" type="password" placeholder="••••••••"></div></div><button class="btn-primary" onclick="showToast('Password updated!','success')" style="margin-top:4px">Update Password</button></div>`};
+
+function switchSettings(el,panel){
+  document.querySelectorAll('.settings-nav-item').forEach(n=>n.classList.remove('active'));el.classList.add('active');
+  const sp=document.getElementById('settings-panel');
+  if(sp) sp.innerHTML=panel==='profile'?profilePanel():SETTINGS_PANELS[panel]||'';
+}
+
+// ── CHARTS ──
+const CO={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#9898b0',font:{family:'Plus Jakarta Sans',size:11}}}},scales:{x:{ticks:{color:'#5a5a72',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#5a5a72',font:{size:11}},grid:{color:'rgba(255,255,255,0.04)'}}}};
+let charts={};
+function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+function initDashCharts(){
+  dc('trend');const c1=document.getElementById('ch-trend');
+  if(c1) charts.trend=new Chart(c1,{type:'line',data:{labels:['Dec','Jan','Feb','Mar','Apr','May'],datasets:[{label:'Collected',data:[1800000,2100000,1650000,2800000,3100000,3780000],borderColor:'#F5B301',backgroundColor:'rgba(245,179,1,0.08)',tension:.4,fill:true,pointBackgroundColor:'#F5B301',pointRadius:4},{label:'Overdue',data:[650000,820000,710000,540000,490000,2145000],borderColor:'#e53935',backgroundColor:'rgba(229,57,53,0.06)',tension:.4,fill:true,pointBackgroundColor:'#e53935',pointRadius:4}]},options:{...CO,scales:{x:CO.scales.x,y:{...CO.scales.y,ticks:{...CO.scales.y.ticks,callback:v=>'LKR '+(v/1000)+'K'}}}}});
+  dc('forecast');const c2=document.getElementById('ch-forecast');
+  if(c2) charts.forecast=new Chart(c2,{type:'bar',data:{labels:['Wk 1','Wk 2','Wk 3','Wk 4'],datasets:[{label:'Expected',data:[980000,1240000,870000,1650000],backgroundColor:'rgba(245,179,1,0.7)',borderRadius:6},{label:'Confirmed',data:[780000,940000,620000,0],backgroundColor:'rgba(46,204,113,0.65)',borderRadius:6}]},options:{...CO,scales:{x:CO.scales.x,y:{...CO.scales.y,ticks:{...CO.scales.y.ticks,callback:v=>'LKR '+(v/1000)+'K'}}}}});
+}
+
+function initReportCharts(){
+  dc('monthly');const c1=document.getElementById('ch-monthly');
+  if(c1) charts.monthly=new Chart(c1,{type:'bar',data:{labels:['Jan','Feb','Mar','Apr','May'],datasets:[{label:'Collections',data:[2100000,1650000,2800000,3100000,3780000],backgroundColor:'rgba(245,179,1,0.72)',borderRadius:6,hoverBackgroundColor:'#F5B301'}]},options:{...CO,plugins:{legend:{display:false}},scales:{x:CO.scales.x,y:{...CO.scales.y,ticks:{...CO.scales.y.ticks,callback:v=>'LKR '+(v/1000000).toFixed(1)+'M'}}}}});
+  dc('status');const c2=document.getElementById('ch-status');
+  if(c2) charts.status=new Chart(c2,{type:'doughnut',data:{labels:['Paid','Overdue','Pending','Sent'],datasets:[{data:[38,29,18,15],backgroundColor:['#2ecc71','#e53935','#f97316','#3b82f6'],borderWidth:0,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{position:'bottom',labels:{color:'#9898b0',padding:14,font:{size:11}}}}}});
+  dc('top');const c3=document.getElementById('ch-top');
+  if(c3) charts.top=new Chart(c3,{type:'bar',data:{labels:['Rajapaksa Holdings','Silva Traders','RJ Supplies','Perera Electronics','AG Catering'],datasets:[{label:'Outstanding',data:[2100000,1240000,620000,485000,155000],backgroundColor:['#e53935','#e53935','#f97316','#F5B301','#2ecc71'],borderRadius:4}]},options:{indexAxis:'y',...CO,plugins:{legend:{display:false}},scales:{x:{...CO.scales.x,ticks:{...CO.scales.x.ticks,callback:v=>'LKR '+(v/1000)+'K'}},y:CO.scales.y}}});
+}
+
+// ── MODALS ──
+const MODALS={'add-client':{title:'+ Add New Client',body:`<div class="modal-body"><div class="fg2"><div class="fg"><label class="fl">Client Name *</label><input class="fi" id="mc-name" placeholder="Full name"></div><div class="fg"><label class="fl">Business Name</label><input class="fi" id="mc-biz" placeholder="Company name"></div><div class="fg"><label class="fl">Phone</label><input class="fi" id="mc-ph" placeholder="+94 7X XXX XXXX"></div><div class="fg"><label class="fl">Email</label><input class="fi" type="email" id="mc-em" placeholder="client@email.com"></div><div class="fg"><label class="fl">Credit Limit (LKR)</label><input class="fi" type="number" id="mc-cr" placeholder="0"></div><div class="fg"><label class="fl">Risk Level</label><select class="fi" id="mc-rk"><option value="good">Good Payer</option><option value="slow">Slow Payer</option><option value="high">High Risk</option></select></div></div><div class="fg"><label class="fl">Assign Staff</label><select class="fi" id="mc-as"><option>Nimali Rathnayake</option><option>Ruwan Mendis</option><option>Chamara Seneviratne</option></select></div></div><div class="modal-footer"><button class="btn-secondary" onclick="closeModal()">Cancel</button><button class="btn-primary" onclick="saveClient()">Save Client</button></div>`},'add-invoice':{title:'+ Create Invoice',body:`<div class="modal-body"><div class="fg2"><div class="fg"><label class="fl">Client *</label><select class="fi" id="mi-cl"><option value="">Select client…</option>${CLIENTS.map(c=>`<option>${c.name}</option>`).join('')}</select></div><div class="fg"><label class="fl">Amount (LKR) *</label><input class="fi" type="number" id="mi-am" placeholder="0"></div><div class="fg"><label class="fl">Issue Date *</label><input class="fi" type="date" id="mi-is" value="2026-05-21"></div><div class="fg"><label class="fl">Due Date *</label><input class="fi" type="date" id="mi-du"></div></div><div class="fg"><label class="fl">Description</label><textarea class="fi" rows="2" id="mi-de" placeholder="Items / services…"></textarea></div></div><div class="modal-footer"><button class="btn-secondary" onclick="closeModal()">Cancel</button><button class="btn-primary" onclick="saveInvoice()">Create Invoice</button></div>`},'add-automation':{title:'+ New Rule',body:`<div class="modal-body"><div class="fg"><label class="fl">Rule Name *</label><input class="fi" id="ma-n" placeholder="e.g. 3 Days Overdue Reminder"></div><div class="fg2"><div class="fg"><label class="fl">Trigger</label><select class="fi"><option>1 day before due</option><option>On due date</option><option>3 days after due</option><option>7 days after due</option><option>When marked paid</option></select></div><div class="fg"><label class="fl">Channel</label><select class="fi"><option>WhatsApp</option><option>Email</option><option>SMS</option></select></div></div><div class="fg"><label class="fl">Message Template</label><textarea class="fi" rows="3" id="ma-t" placeholder="Hi {client}, your invoice {inv_id} for LKR {amount} is due…"></textarea></div></div><div class="modal-footer"><button class="btn-secondary" onclick="closeModal()">Cancel</button><button class="btn-primary" onclick="saveAutomation()">Save Rule</button></div>`},'invite-team':{title:'Invite Team Member',body:`<div class="modal-body"><div class="fg2"><div class="fg"><label class="fl">Full Name *</label><input class="fi" id="mt-n" placeholder="Full name"></div><div class="fg"><label class="fl">Email *</label><input class="fi" type="email" id="mt-e" placeholder="member@company.lk"></div></div><div class="fg"><label class="fl">Role</label><select class="fi"><option>Collection Officer</option><option>Staff</option></select></div><div style="padding:12px;background:var(--s3);border-radius:var(--r);font-size:12px;color:var(--t3);margin-top:6px">📧 An invitation email will be sent to this address.</div></div><div class="modal-footer"><button class="btn-secondary" onclick="closeModal()">Cancel</button><button class="btn-primary" onclick="sendInvite()">Send Invitation</button></div>`}};
+
+function openModal(id){const m=MODALS[id];if(!m)return;document.getElementById('modal-title').textContent=m.title;document.getElementById('modal-body').innerHTML=m.body;document.getElementById('modal-overlay').classList.add('on');}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('on');}
+function saveClient(){const n=document.getElementById('mc-name')?.value;if(!n){showToast('Name required','error');return;}closeModal();showToast(`Client "${n}" added!`,'success');}
+function saveInvoice(){const c=document.getElementById('mi-cl')?.value;const a=document.getElementById('mi-am')?.value;if(!c){showToast('Select a client','error');return;}if(!a||a<=0){showToast('Enter valid amount','error');return;}closeModal();showToast('Invoice created!','success');}
+function saveAutomation(){const n=document.getElementById('ma-n')?.value;if(!n){showToast('Name required','error');return;}closeModal();showToast(`Rule "${n}" saved!`,'success');}
+function sendInvite(){const e=document.getElementById('mt-e')?.value;if(!e){showToast('Email required','error');return;}closeModal();showToast(`Invitation sent to ${e}`,'success');}
+
+// ── TOASTS ──
+function showToast(msg,type){
+  const wrap=document.getElementById('toast-wrap');
+  const t=document.createElement('div');
+  const ico={success:'✓',error:'✕',info:'ℹ'};
+  t.className=`toast t-${type||'info'}`;
+  t.innerHTML=`<span style="font-size:16px">${ico[type]||'ℹ'}</span><span>${msg}</span>`;
+  wrap.appendChild(t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+  setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),400);},3000);
+}
+
+// ── INIT ──
+renderPage(CURRENT_PAGE);
+</script>
+{% endblock %}

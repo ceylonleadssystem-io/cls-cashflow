@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}CLS CashFlow{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+{% block head %}{% endblock %}
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --g:#F5B301;--g2:rgba(245,179,1,.12);--g3:rgba(245,179,1,.06);--gd:#c98f00;
+  --bg:#08080e;--s1:#0e0e18;--s2:#13131f;--s3:#1a1a28;--s4:#222232;
+  --b1:rgba(255,255,255,.06);--b2:rgba(255,255,255,.1);--b3:rgba(255,255,255,.16);
+  --t1:#eeeef5;--t2:#9898b0;--t3:#5a5a72;
+  --red:#e53935;--red2:rgba(229,57,53,.12);
+  --grn:#2ecc71;--grn2:rgba(46,204,113,.12);
+  --orn:#f97316;--orn2:rgba(249,115,22,.12);
+  --r:10px;--rl:16px;--rx:24px;
+}
+html,body{min-height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--t1);font-size:14px;line-height:1.6}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;letter-spacing:-0.5px}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;border:none}
+input,select,textarea{font-family:'Plus Jakarta Sans',sans-serif;outline:none}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--s4);border-radius:4px}
+.btn-g{padding:9px 20px;border-radius:var(--r);background:var(--g);color:#000;font-size:13px;font-weight:700;transition:.2s}
+.btn-g:hover{background:var(--gd)}
+.btn-ghost{padding:8px 18px;border:1px solid var(--b2);border-radius:var(--r);background:0;color:var(--t1);font-size:13px;transition:.2s}
+.btn-ghost:hover{border-color:var(--g);color:var(--g)}
+.btn-full{width:100%;padding:13px;border-radius:var(--r);background:var(--g);color:#000;font-size:14px;font-weight:700;transition:.2s}
+.btn-full:hover{background:var(--gd)}
+.btn-secondary{padding:8px 16px;border-radius:var(--r);background:var(--s2);border:1px solid var(--b2);color:var(--t1);font-size:13px;font-weight:500;transition:.2s}
+.btn-secondary:hover{background:var(--s3)}
+.fg{margin-bottom:16px}
+.fl{display:block;font-size:12px;color:var(--t2);margin-bottom:6px;font-weight:500;letter-spacing:.3px}
+.fi{width:100%;padding:11px 14px;background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);color:var(--t1);font-size:14px;transition:.2s}
+.fi:focus{border-color:var(--g);background:var(--s3)}
+.fi::placeholder{color:var(--t3)}
+.alert{padding:12px 16px;border-radius:var(--r);font-size:13px;margin-bottom:16px}
+.alert-error{background:var(--red2);border:1px solid rgba(229,57,53,.3);color:var(--red)}
+.alert-success{background:var(--grn2);border:1px solid rgba(46,204,113,.3);color:var(--grn)}
+{% block style %}{% endblock %}
+</style>
+</head>
+<body>
+{% block body %}{% endblock %}
+</body>
+</html>

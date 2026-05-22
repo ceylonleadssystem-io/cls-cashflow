@@ -1,0 +1,22 @@
+# CLS CashFlow — Netlify Configuration
+# Drop this project into Netlify and it works automatically.
+
+[build]
+  publish   = "public"
+  command   = ""
+
+[functions]
+  directory        = "netlify/functions"
+  included_files   = ["templates/**", "*.py"]
+
+# Send ALL requests → the Flask serverless function
+[[redirects]]
+  from   = "/*"
+  to     = "/.netlify/functions/app"
+  status = 200
+  force  = true
+
+# Environment variables you MUST set in Netlify Dashboard → Site Settings → Env Vars:
+# SECRET_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET,
+# STRIPE_PRICE_STARTER, STRIPE_PRICE_GROWTH, STRIPE_PRICE_ENTERPRISE,
+# SUPABASE_URL, SUPABASE_SERVICE_KEY

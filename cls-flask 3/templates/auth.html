@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{% if panel == 'register' %}Create Account{% elif panel == 'forgot' %}Reset Password{% else %}Sign In{% endif %} — CLS CashFlow{% endblock %}
+{% block style %}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh}
+.auth-wrap{width:100%;max-width:420px;padding:24px}
+.auth-logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;text-align:center;margin-bottom:32px}
+.auth-logo b{color:var(--g)}
+.auth-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--rx);padding:36px}
+.auth-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;margin-bottom:6px}
+.auth-sub{font-size:13px;color:var(--t2);margin-bottom:28px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:0}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--t3);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--b1)}
+.auth-foot{text-align:center;font-size:13px;color:var(--t2);margin-top:20px}
+.auth-foot a{color:var(--g);font-weight:600}
+.auth-back{display:block;text-align:center;font-size:13px;color:var(--t3);margin-top:24px}
+.auth-back:hover{color:var(--t1)}
+{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-logo">CLS <b>CashFlow</b></div>
+
+  {% if panel == 'login' %}
+  <div class="auth-card">
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub">Sign in to your account</div>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="POST" action="/login">
+      <div class="fg"><label class="fl">Email</label><input class="fi" type="email" name="email" placeholder="you@business.lk" required></div>
+      <div class="fg"><label class="fl">Password</label><input class="fi" type="password" name="password" placeholder="••••••••" required></div>
+      <button type="submit" class="btn-full">Sign In</button>
+    </form>
+    <div class="auth-foot" style="margin-top:16px">Don't have an account? <a href="/register">Create one free</a></div>
+    <div class="auth-foot" style="margin-top:10px"><a href="/forgot" style="color:var(--t3);font-weight:400">Forgot password?</a></div>
+  </div>
+  <a href="/" class="auth-back">← Back to Home</a>
+
+  {% elif panel == 'register' %}
+  <div class="auth-card">
+    <div class="auth-title">Start your free trial</div>
+    <div class="auth-sub">14 days free · No card required</div>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="POST" action="/register">
+      <div class="fg2" style="margin-bottom:16px">
+        <div class="fg" style="margin:0"><label class="fl">Business Name *</label><input class="fi" type="text" name="biz" placeholder="Your Business" required></div>
+        <div class="fg" style="margin:0"><label class="fl">Your Name *</label><input class="fi" type="text" name="name" placeholder="Full name" required></div>
+      </div>
+      <div class="fg"><label class="fl">Email *</label><input class="fi" type="email" name="email" placeholder="you@business.lk" required></div>
+      <div class="fg"><label class="fl">Phone / WhatsApp</label><input class="fi" type="tel" name="phone" placeholder="+94 7X XXX XXXX"></div>
+      <div class="fg"><label class="fl">Password *</label><input class="fi" type="password" name="password" placeholder="Create a password" required minlength="8"></div>
+      <button type="submit" class="btn-full">Create Account &amp; Start Trial</button>
+    </form>
+    <div class="auth-foot">Already have an account? <a href="/login">Sign in</a></div>
+  </div>
+  <a href="/" class="auth-back">← Back to Home</a>
+
+  {% elif panel == 'forgot' %}
+  <div class="auth-card">
+    <div class="auth-title">Reset password</div>
+    <div class="auth-sub">We'll send a link to your email</div>
+    <form method="POST" action="/forgot">
+      <div class="fg"><label class="fl">Email</label><input class="fi" type="email" name="email" placeholder="you@business.lk" required></div>
+      <button type="submit" class="btn-full">Send Reset Link</button>
+    </form>
+    <div class="auth-foot"><a href="/login">← Back to sign in</a></div>
+  </div>
+  <a href="/" class="auth-back">← Back to Home</a>
+  {% endif %}
+</div>
+{% endblock %}

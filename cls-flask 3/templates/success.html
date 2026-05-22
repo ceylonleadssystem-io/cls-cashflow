@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Welcome Back — CLS CashFlow{% endblock %}
+{% block style %}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh}
+.success-box{max-width:480px;width:100%;padding:24px;text-align:center}
+.success-icon{font-size:56px;margin-bottom:24px;display:block}
+.success-title{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:12px}
+.success-sub{font-size:15px;color:var(--t2);line-height:1.75;margin-bottom:32px}
+.success-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--rx);padding:28px;margin-bottom:28px;text-align:left}
+.sc-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px}
+.sc-row:last-child{border-bottom:0}
+.sc-row span:first-child{color:var(--t2)}
+.sc-row span:last-child{font-weight:600;color:var(--t1)}
+{% endblock %}
+{% block body %}
+<div class="success-box">
+  <span class="success-icon">🎉</span>
+  <h1 class="success-title">You're all set!</h1>
+  <p class="success-sub">Your subscription is active. Welcome back to CLS CashFlow — let's collect some payments.</p>
+  <div class="success-card">
+    <div class="sc-row"><span>Plan activated</span><span style="color:var(--g)">{{ plan | capitalize }}</span></div>
+    <div class="sc-row"><span>Account</span><span>{{ user.email if user else '—' }}</span></div>
+    <div class="sc-row"><span>Next billing</span><span>Same date next month</span></div>
+    <div class="sc-row"><span>Status</span><span style="color:var(--grn)">● Active</span></div>
+  </div>
+  <a href="/dashboard" class="btn-full" style="display:block;text-align:center">Go to Dashboard →</a>
+  <p style="font-size:12px;color:var(--t3);margin-top:16px">A payment receipt has been sent to your email by Stripe.</p>
+</div>
+{% endblock %}
